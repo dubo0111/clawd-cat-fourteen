@@ -1,0 +1,1 @@
+{"name":"clawd-cat-fourteen","version":"0.2.0","private":true,"license":"MIT","engines":{"node":">=22.20"},"scripts":{"demo":"node demo.cjs","test":"node --test test.cjs","build":"node build.cjs"},"dependencies":{"fflate":"0.8.2","sharp":"0.35.6"}}

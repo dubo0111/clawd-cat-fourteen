@@ -1,0 +1,9 @@
+{
+  "id": "my-pet",
+  "fps": 24,
+  "actions": {
+    "idle": {"dir": "frames/idle"},
+    "wave": {"dir": "frames/wave"},
+    "working": {"dir": "frames/working"}
+  }
+}

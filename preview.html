@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Clawd Cat · Fourteen · 动画检查</title>
+<style>
+*{box-sizing:border-box}body{margin:24px auto;padding:0 16px;max-width:820px;background:#f4f4ef;color:#183632;font:15px/1.6 system-ui}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small{color:#48635e;letter-spacing:2px;font-weight:650}h1{font-size:26px;margin:2px 0 10px}
+button,select,.pick{font:inherit;background:white;border:1px solid #cad7d2;border-radius:10px;padding:7px 13px;color:inherit;cursor:pointer}
+.pick,#play{background:#136257;color:white}button:hover,.pick:hover{filter:brightness(.93)}select{max-width:100%}
+#stage{height:clamp(260px,53vh,560px);display:grid;place-items:center;overflow:hidden;border-radius:16px;margin:16px 0;background:#fff}
+#stage.grid{background:repeating-conic-gradient(#d5d9d7 0 25%,#fff 0 50%) 0/24px 24px}
+#stage.dark{background:#202529;color:white}canvas{max-width:100%;max-height:clamp(260px,53vh,560px);object-fit:contain}
+input[type=range]{width:100%;accent-color:#136257;margin:18px 0}output{font-variant-numeric:tabular-nums}
+</style>
+<header><div><small>CLAWD CAT · FOURTEEN</small><h1>动画检查</h1></div>
+<label class="pick">选择 WebP 文件<input hidden multiple type="file" id="files" accept=".webp"></label></header>
+<section><select id="clips" aria-label="动作"><option>尚未载入</option></select>
+<label>背景 <select id="bg"><option value="grid">棋盘格</option><option value="dark">深色</option><option value="light">浅色</option></select></label>
+<label>尺寸 <select id="size"><option value="420">放大</option><option value="144">桌宠</option><option value="0">原图适配</option></select></label></section>
+<div id="stage" class="grid"><span id="hint">从 assets 或 previews 选择动图，可多选</span><canvas hidden></canvas></div>
+<section><div><button id="prev">上一帧</button> <button id="play">播放</button> <button id="next">下一帧</button></div><output id="info" role="status">未载入</output></section>
+<input type="range" min="0" max="0" value="0" id="seek" aria-label="帧位置">
+<footer>仅在本机解码 · 空格播放或暂停，左右方向键逐帧查看 · 请使用新版 Chrome 或 Edge</footer>
+<script>
+const $=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+let decoder,index=0,count=0,playing=false,timer,serial=0
+function stop(){
+  playing=false; clearTimeout(timer); serial++; $('play').textContent='播放'
+}
+function fail(error){
+  stop(); $('info').textContent=error.message; canvas.hidden=true; $('hint').hidden=false
+}
+function size(){canvas.style.width=(Number($('size').value)||canvas.width)+'px'}
+async function show(frame,run=false,deadline=performance.now()){
+  if(!count)return
+  stop()
+  const token=serial
+  playing=run
+  $('play').textContent=run?'暂停':'播放'
+  index=(frame+count)%count
+  try{
+    const {image}=await decoder.decode({frameIndex:index})
+    try{
+      if(token!==serial)return
+      canvas.width=image.displayWidth;canvas.height=image.displayHeight;size()
+      ctx.drawImage(image,0,0)
+      canvas.hidden=false;$('hint').hidden=true
+      const delay=image.duration/1000||100
+      $('info').textContent=(index+1)+' / '+count+' 帧 · '+delay+' ms · '+canvas.width+' × '+canvas.height
+      $('seek').value=index
+      if(run){
+        const now=performance.now(),due=Math.max(deadline+delay,now)
+        timer=setTimeout(()=>show(index+1,true,due),due-now)
+      }
+    }finally{image.close()}
+  }catch(e){if(token===serial)fail(e)}
+}
+async function load(){
+  stop(); count=0; decoder?.close(); const token=serial
+  try{
+    if(!window.ImageDecoder)throw Error('浏览器不支持 ImageDecoder')
+    const file=$('files').files[$('clips').selectedIndex]
+    if(!file)return
+    const data=await file.arrayBuffer()
+    if(token!==serial)return
+    decoder=new ImageDecoder({type:'image/webp',data})
+    await decoder.tracks.ready
+    if(token!==serial)return
+    count=decoder.tracks.selectedTrack.frameCount
+    $('seek').max=count-1
+    show(0)
+  }catch(e){if(token===serial)fail(e)}
+}
+$('files').onchange=()=>{
+  $('clips').replaceChildren(...Array.from($('files').files,f=>new Option(f.name)))
+  load()
+}
+$('clips').onchange=load
+$('bg').onchange=()=>$('stage').className=$('bg').value
+$('size').onchange=size
+$('seek').oninput=()=>show(Number($('seek').value))
+$('play').onclick=()=>playing?stop():show(index,true)
+$('prev').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index+1)
+document.onkeydown=e=>{
+  if(e.target.matches('select,input')||e.altKey||e.ctrlKey||e.metaKey)return
+  const key={' ':'play',ArrowRight:'next',ArrowLeft:'prev'}[e.key]
+  if(key){e.preventDefault();$(key).click()}
+}
+</script></html>

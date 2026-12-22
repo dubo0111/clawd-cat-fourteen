@@ -1,0 +1,14 @@
+node_modules/
+clawd-cat-fourteen-output-*/
+frames/
+.env*
+.DS_Store
+*.zip
+*.png
+*.webp
+*.mp4
+*.mov
+*.jpg
+*.heic
+!previews/*.webp
+dist/

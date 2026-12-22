@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "name": "Clawd Cat · Fourteen Demo",
+  "version": "1.0.0",
+  "preview": "idle.webp",
+  "viewBox": {
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 1000
+  },
+  "layout": {
+    "contentBox": {
+      "x": 200,
+      "y": 40,
+      "width": 600,
+      "height": 900
+    },
+    "visibleHeightRatio": 0.38,
+    "centerXRatio": 0.48,
+    "baselineBottomRatio": 0.095
+  },
+  "states": {
+    "idle": [
+      "idle.webp"
+    ],
+    "working": [
+      "idle.webp"
+    ],
+    "thinking": [
+      "idle.webp"
+    ],
+    "juggling": [
+      "idle.webp"
+    ],
+    "sweeping": [
+      "idle.webp"
+    ],
+    "attention": [
+      "idle.webp"
+    ],
+    "error": [
+      "idle.webp"
+    ],
+    "notification": [
+      "idle.webp"
+    ],
+    "dizzy": [
+      "idle.webp"
+    ],
+    "yawning": [
+      "idle.webp"
+    ],
+    "dozing": [
+      "idle.webp"
+    ],
+    "collapsing": [
+      "idle.webp"
+    ],
+    "sleeping": [
+      "idle.webp"
+    ],
+    "waking": [
+      "idle.webp"
+    ]
+  },
+  "miniMode": {
+    "supported": false
+  }
+}
